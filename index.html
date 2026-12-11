@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Afiliados ML</title>
+<meta name="claude:search" content="Painel local de gestão de afiliados do Mercado Livre. Cole o link de um produto e gere textos para WhatsApp, Instagram e TikTok com o preço original riscado. Também tem produtos, histórico de preços, campanhas e controle financeiro, tudo salvo no navegador.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14171c;--mu:#6b7280;--bd:#e5e7eb;--ac:#2d5bff;--ok:#12a150;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#181b21;--tx:#eceff4;--mu:#9aa3b2;--bd:#2a2f38;--ac:#6c8cff;--ok:#3ddc84}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#181b21;--tx:#eceff4;--mu:#9aa3b2;--bd:#2a2f38;--ac:#6c8cff;--ok:#3ddc84}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 12px}h3{margin:0 0 10px;font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+nav button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:130px;resize:vertical}
+.b{background:var(--ac);color:#fff;border:0;padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit}
+.b.s{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+.k{font-size:24px;font-weight:700}.m{color:var(--mu);font-size:12px}
+.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.ok{color:var(--ok);font-weight:600}.bar{background:var(--ac);height:8px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState,useEffect}=React,h=htm.bind(React.createElement),KEY='afil_v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{p:[],c:[],f:[]}}catch(e){return{p:[],c:[],f:[]}}};
+const num=s=>{s=String(s||'').trim();if(!s)return NaN;return parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s)};
+const fmt=n=>isFinite(n)?'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2}):'—';
+const strike=s=>[...s].map(c=>c+'\u0336').join('');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>new Date().toISOString().slice(0,10);
+const off=(o,p)=>o>0&&p>0&&p<o?Math.round((1-p/o)*100):0;
+const slug=u=>{try{const x=new URL(u).pathname.split('/').pop().replace(/^MLB-?\d+-?/i,'').replace(/-?_JM.*$/,'');return x.split('-').filter(Boolean).join(' ').replace(/^./,c=>c.toUpperCase())}catch(e){return''}};
+const Field=({l,...p})=>h`<div><label>${l}</label><input ...${p}/></div>`;
+
+function Gerador({D,set}){
+  const [f,sf]=useState({url:'',aff:'',title:'',orig:'',price:'',rating:'',ch:'whatsapp'});
+  const up=k=>e=>{const v=e.target.value,n={...f,[k]:v};if(k==='url'&&!f.title)n.title=slug(v);sf(n)};
+  const o=num(f.orig),p=num(f.price),d=off(o,p),link=f.aff||f.url;
+  const t=f.title||'Produto';
+  const txt={
+    whatsapp:`🔥 *${t}*\n\n${isFinite(o)?'De ~'+fmt(o)+'~ por ':'Por '}*${fmt(p)}*${d?' ('+d+'% OFF)':''}\n\n👉 ${link}`,
+    instagram:`✨ ${t}\n\n${isFinite(o)?'De '+strike(fmt(o))+' por ':'Por '}${fmt(p)}${d?' ('+d+'% OFF)':''}\n\n🔗 Link na bio ou nos comentários\n${link}\n\n#achadinhos #mercadolivre #oferta`,
+    tiktok:`Olha esse achado! ${t} ${isFinite(o)?'de '+strike(fmt(o))+' por ':'por '}${fmt(p)}${d?' ('+d+'% OFF)':''} 😱\nLink na bio 👆\n#achadinhos #mercadolivre #promoção`
+  }[f.ch];
+  const [cp,setCp]=useState(false),[bz,sbz]=useState(false),[er,ser]=useState('');
+  const buscar=async u=>{sbz(true);ser('');try{const r=await fetch('/api/produto?url='+encodeURIComponent(u)),j=await r.json();if(!r.ok)throw new Error(j.erro||'Falha na busca.');const c=n=>n?String(n).replace('.',','):'';sf(x=>({...x,title:j.title||x.title,orig:c(j.orig),price:c(j.price)||x.price,rating:c(j.rating)}))}catch(e){ser(e.message)}sbz(false)};
+  useEffect(()=>{if(!/^https?:\/\/\S+$/.test(f.url))return;const t=setTimeout(()=>buscar(f.url),700);return()=>clearTimeout(t)},[f.url]);
+  const copy=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{setCp(true);setTimeout(()=>setCp(false),1500)}).catch(()=>{})};
+  const save=()=>{if(!isFinite(p))return;set({...D,p:[{id:uid(),title:t,url:f.url,aff:f.aff,orig:o,price:p,rating:f.rating,hist:[{d:today(),p}]},...D.p]})};
+  return h`<div class="c"><h3>Gerador de texto</h3>
+    <div class="g">
+      <${Field} l="Link do produto" value=${f.url} onChange=${up('url')} placeholder="https://produto.mercadolivre.com.br/..."/>
+      <${Field} l="Seu link de afiliado (opcional)" value=${f.aff} onChange=${up('aff')}/>
+      <${Field} l="Nome do produto" value=${f.title} onChange=${up('title')}/>
+      <${Field} l="Preço original" value=${f.orig} onChange=${up('orig')} inputMode="decimal" placeholder="199,90"/>
+      <${Field} l="Preço promocional" value=${f.price} onChange=${up('price')} inputMode="decimal" placeholder="149,90"/>
+      <div><label>Canal</label><select value=${f.ch} onChange=${up('ch')}><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select></div>
+    </div>
+    <p class="m">${bz?'Buscando na API oficial…':er?'Não deu para buscar: '+er+' Preencha à mão.':'Cole o link: nome, preço e nota vêm da API oficial. Dá para ajustar à mão.'}</p>
+    <textarea readOnly value=${txt}></textarea>
+    <div class="r"><button class="b" onClick=${copy}>${cp?'Copiado!':'Copiar texto'}</button><button class="b s" onClick=${save}>Salvar em Produtos</button></div></div>`;
+}
+
+function Produtos({D,set}){
+  const [sort,ss]=useState('desc'),[np,snp]=useState({});
+  const rows=[...D.p].sort((a,b)=>sort==='desc'?off(b.orig,b.price)-off(a.orig,a.price):sort==='price'?a.price-b.price:(num(b.rating)||0)-(num(a.rating)||0));
+  const upd=(id,fn)=>set({...D,p:D.p.map(x=>x.id===id?fn(x):x)});
+  const reg=x=>{const v=num(np[x.id]);if(!isFinite(v))return;upd(x.id,y=>({...y,price:v,hist:[...y.hist,{d:today(),p:v}]}));snp({...np,[x.id]:''})};
+  return h`<div class="c"><h3>Produtos e radar</h3>
+    <div class="r" style=${{marginTop:0,marginBottom:8}}><label style=${{margin:0}}>Ordenar por</label><select style=${{width:'auto'}} value=${sort} onChange=${e=>ss(e.target.value)}><option value="desc">Maior desconto</option><option value="price">Menor preço</option><option value="rate">Melhor avaliação</option></select></div>
+    ${rows.length?h`<div class="sc"><table><thead><tr><th>Produto</th><th>Original</th><th>Atual</th><th>Desc.</th><th>Nota</th><th>Novo preço</th><th>Histórico</th><th></th></tr></thead><tbody>
+    ${rows.map(x=>h`<tr key=${x.id}><td>${x.url?h`<a href=${x.aff||x.url} target="_blank" rel="noopener">${x.title}</a>`:x.title}</td><td>${fmt(x.orig)}</td><td>${fmt(x.price)}</td><td class="ok">${off(x.orig,x.price)}%</td>
+    <td><input style=${{width:60}} value=${x.rating} placeholder="4,8" onChange=${e=>upd(x.id,y=>({...y,rating:e.target.value}))}/></td>
+    <td><input style=${{width:90}} value=${np[x.id]||''} onChange=${e=>snp({...np,[x.id]:e.target.value})} placeholder="0,00"/> <button class="b s" onClick=${()=>reg(x)}>Registrar</button></td>
+    <td class="m">${x.hist.slice(-4).map(z=>z.p.toLocaleString('pt-BR')).join(' → ')}</td>
+    <td><button class="b s" onClick=${()=>set({...D,p:D.p.filter(y=>y.id!==x.id)})}>×</button></td></tr>`)}
+    </tbody></table></div>`:h`<p class="m">Nenhum produto ainda. Salve um pelo Gerador.</p>`}</div>`;
+}
+
+function Campanhas({D,set}){
+  const [f,sf]=useState({name:'',ch:'WhatsApp',st:'Rascunho',pid:''});
+  const add=()=>{if(!f.name)return;set({...D,c:[{id:uid(),...f,date:today()},...D.c]});sf({...f,name:''})};
+  return h`<div class="c"><h3>Campanhas e publicações</h3><div class="g">
+    <${Field} l="Nome" value=${f.name} onChange=${e=>sf({...f,name:e.target.value})}/>
+    <div><label>Canal</label><select value=${f.ch} onChange=${e=>sf({...f,ch:e.target.value})}><option>WhatsApp</option><option>Instagram</option><option>TikTok</option></select></div>
+    <div><label>Status</label><select value=${f.st} onChange=${e=>sf({...f,st:e.target.value})}><option>Rascunho</option><option>Agendada</option><option>Publicada</option></select></div>
+    <div><label>Produto</label><select value=${f.pid} onChange=${e=>sf({...f,pid:e.target.value})}><option value="">—</option>${D.p.map(x=>h`<option key=${x.id} value=${x.id}>${x.title}</option>`)}</select></div></div>
+    <div class="r"><button class="b" onClick=${add}>Adicionar</button></div>
+    <div class="sc"><table><tbody>${D.c.map(x=>h`<tr key=${x.id}><td>${x.name}</td><td>${x.ch}</td><td>
+      <select value=${x.st} onChange=${e=>set({...D,c:D.c.map(y=>y.id===x.id?{...y,st:e.target.value}:y)})}><option>Rascunho</option><option>Agendada</option><option>Publicada</option></select></td>
+      <td class="m">${(D.p.find(p=>p.id===x.pid)||{}).title||''}</td><td><button class="b s" onClick=${()=>set({...D,c:D.c.filter(y=>y.id!==x.id)})}>×</button></td></tr>`)}</tbody></table></div></div>`;
+}
+
+function Financeiro({D,set}){
+  const [f,sf]=useState({date:today(),clicks:'',sales:'',comm:''});
+  const add=()=>{const r={id:uid(),date:f.date,clicks:+f.clicks||0,sales:+f.sales||0,comm:num(f.comm)||0};set({...D,f:[r,...D.f]});sf({...f,clicks:'',sales:'',comm:''})};
+  const bk=()=>{const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D));a.download='afiliados-backup.json';a.click()};
+  return h`<div class="c"><h3>Lançamentos (copie do painel oficial de afiliados)</h3><div class="g">
+    <${Field} l="Data" type="date" value=${f.date} onChange=${e=>sf({...f,date:e.target.value})}/>
+    <${Field} l="Cliques" inputMode="numeric" value=${f.clicks} onChange=${e=>sf({...f,clicks:e.target.value})}/>
+    <${Field} l="Vendas" inputMode="numeric" value=${f.sales} onChange=${e=>sf({...f,sales:e.target.value})}/>
+    <${Field} l="Comissão (R$)" inputMode="decimal" value=${f.comm} onChange=${e=>sf({...f,comm:e.target.value})}/></div>
+    <div class="r"><button class="b" onClick=${add}>Lançar</button><button class="b s" onClick=${bk}>Baixar backup</button></div>
+    <div class="sc"><table><thead><tr><th>Data</th><th>Cliques</th><th>Vendas</th><th>Comissão</th><th></th></tr></thead><tbody>${D.f.map(x=>h`<tr key=${x.id}><td>${x.date}</td><td>${x.clicks}</td><td>${x.sales}</td><td>${fmt(x.comm)}</td><td><button class="b s" onClick=${()=>set({...D,f:D.f.filter(y=>y.id!==x.id)})}>×</button></td></tr>`)}</tbody></table></div></div>`;
+}
+
+function Painel({D}){
+  const s=k=>D.f.reduce((a,x)=>a+x[k],0),cl=s('clicks'),sa=s('sales'),co=s('comm');
+  const days=[...D.f].sort((a,b)=>a.date<b.date?-1:1).slice(-10),mx=Math.max(1,...days.map(x=>x.comm));
+  const K=(l,v)=>h`<div class="c" style=${{margin:0}}><div class="m">${l}</div><div class="k">${v}</div></div>`;
+  return h`<div><div class="g" style=${{marginBottom:14}}>${K('Cliques',cl)}${K('Vendas',sa)}${K('Comissões',fmt(co))}${K('Conversão',cl?(sa/cl*100).toFixed(1)+'%':'—')}${K('Ganho por clique',cl?fmt(co/cl):'—')}</div>
+  <div class="c"><h3>Comissão por dia</h3>${days.length?days.map(x=>h`<div key=${x.id} class="r" style=${{marginTop:4,flexWrap:'nowrap'}}><span class="m" style=${{width:78}}>${x.date.slice(5)}</span><div style=${{flex:1}}><div class="bar" style=${{width:(x.comm/mx*100)+'%'}}></div></div><span style=${{width:90,textAlign:'right'}}>${fmt(x.comm)}</span></div>`):h`<p class="m">Sem lançamentos. Use a aba Financeiro.</p>`}</div></div>`;
+}
+
+function App(){
+  const [D,setD]=useState(load),[tab,st]=useState('Gerador');
+  const set=v=>{setD(v);try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+  const T={Painel,Gerador,Produtos,Campanhas,Financeiro},C=T[tab];
+  return h`<div class="w"><h1>Afiliados ML</h1>
+    <nav>${Object.keys(T).map(k=>h`<button key=${k} class=${k===tab?'on':''} onClick=${()=>st(k)}>${k}</button>`)}</nav>
+    <${C} D=${D} set=${set}/></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+</script>
+</body>
+</html>
