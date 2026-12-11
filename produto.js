@@ -45,14 +45,29 @@ module.exports = async (req, res) => {
     let u = String(req.query.url || '');
     if (!okHost(u)) return res.status(400).json({ erro: 'Use um link do Mercado Livre.' });
 
-    let found = ids(u);
-    if (!found) {
-      // link curto ou de afiliado: segue o redirecionamento para achar o ID
-      const r = await fetch(u, { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0' } });
-      if (!okHost(r.url)) return res.status(400).json({ erro: 'O link redireciona para fora do Mercado Livre.' });
-      found = ids(r.url);
+    let found = ids(u), cur = u, html = '';
+    // link curto (meli.la) ou de afiliado: segue os redirecionamentos um a um
+    for (let i = 0; i < 6 && !found; i++) {
+      const r = await fetch(cur, {
+        redirect: 'manual',
+        headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36', 'accept-language': 'pt-BR,pt;q=0.9' }
+      });
+      const loc = r.headers.get('location');
+      if (loc) {
+        cur = new URL(loc, cur).href;
+        if (!okHost(cur)) break;
+        found = ids(cur);
+        continue;
+      }
+      html = await r.text();
+      break;
     }
-    if (!found) return res.status(404).json({ erro: 'Não achei o código do produto no link.' });
+    if (!found && html) {
+      // última tentativa: endereço canônico da página
+      const c = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i) || html.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)/i);
+      if (c) found = ids(c[1]);
+    }
+    if (!found) return res.status(404).json({ erro: 'Não achei o código do produto. O link levou a: ' + cur.slice(0, 120) });
 
     const t = await token();
     let id = found.item;

@@ -43,7 +43,7 @@ const strike=s=>[...s].map(c=>c+'\u0336').join('');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const today=()=>new Date().toISOString().slice(0,10);
 const off=(o,p)=>o>0&&p>0&&p<o?Math.round((1-p/o)*100):0;
-const slug=u=>{try{const x=new URL(u).pathname.split('/').pop().replace(/^MLB-?\d+-?/i,'').replace(/-?_JM.*$/,'');return x.split('-').filter(Boolean).join(' ').replace(/^./,c=>c.toUpperCase())}catch(e){return''}};
+const slug=u=>{try{const x=new URL(u).pathname.split('/').pop().replace(/^MLB-?\d+-?/i,'').replace(/-?_JM.*$/,'');const t=x.split('-').filter(Boolean).join(' ');return t.includes(' ')&&t.length>12?t.replace(/^./,c=>c.toUpperCase()):''}catch(e){return''}};
 const Field=({l,...p})=>h`<div><label>${l}</label><input ...${p}/></div>`;
 
 function Gerador({D,set}){
